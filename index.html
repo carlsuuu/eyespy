@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EyeSpy — Cognitive Integrity & Assessment Studio</title>
+  <style>
+    :root {
+      --bg-canvas: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F3EDE2;
+      --border-hairline: #E4DCCF;
+      --border-strong: #CFC4B2;
+      --text-primary: #1F2421;
+      --text-secondary: #525B56;
+      --text-muted: #7B847E;
+      --brand-emerald: #1B4332;
+      --brand-emerald-hover: #143326;
+      --brand-emerald-soft: #E8F1EC;
+      --accent-ochre: #C27803;
+      --accent-ochre-soft: #FDF3E1;
+      --alert-terracotta: #B93815;
+      --alert-terracotta-soft: #FBEAE5;
+      --shadow-card: 0 4px 20px rgba(31, 36, 33, 0.05);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--brand-emerald);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: bold;
+      font-size: 18px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+
+    .brand-tag {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
+    }
+
+    .pill.emerald {
+      background: var(--brand-emerald-soft);
+      color: var(--brand-emerald);
+      border-color: #C5DDD0;
+    }
+
+    .pill.ochre {
+      background: var(--accent-ochre-soft);
+      color: var(--accent-ochre);
+      border-color: #F2D6A2;
+    }
+
+    .pill.terracotta {
+      background: var(--alert-terracotta-soft);
+      color: var(--alert-terracotta);
+      border-color: #F2C0B3;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn-primary {
+      background: var(--brand-emerald);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-emerald-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-subtle {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-subtle:hover {
+      background: #E7DEC9;
+    }
+
+    .btn-danger {
+      background: var(--alert-terracotta);
+      color: #FFFFFF;
+    }
+
+    .auth-wrapper {
+      max-width: 960px;
+      margin: 48px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .editorial-hero {
+      background: var(--brand-emerald);
+      color: #FAF7F2;
+      border-radius: var(--radius-lg);
+      padding: 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+
+    .editorial-hero h1 {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      line-height: 1.2;
+      margin: 18px 0 14px;
+      font-weight: 700;
+    }
+
+    .editorial-hero p {
+      color: #D7E4DC;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .feature-checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid rgba(250, 247, 242, 0.18);
+      padding-top: 20px;
+      font-size: 13.5px;
+      color: #ECF3EF;
+    }
+
+    .feature-checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .auth-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 34px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+    }
+
+    .role-tab {
+      padding: 10px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .role-tab.active {
+      background: var(--bg-surface);
+      color: var(--brand-emerald);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--brand-emerald);
+      background: #FFFFFF;
+    }
+
+    .auth-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .auth-error {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--alert-terracotta-soft);
+      color: var(--alert-terracotta);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .workspace-container {
+      max-width: 1320px;
+      margin: 26px auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .question-block {
+      margin-bottom: 24px;
+      padding: 18px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .question-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--brand-emerald);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .question-prompt {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }
+
+    .answer-area {
+      width: 100%;
+      min-height: 120px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      resize: vertical;
+    }
+
+    .answer-area:focus {
+      outline: none;
+      border-color: var(--brand-emerald);
+    }
+
+    .answer-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-family: var(--font-mono);
+    }
+
+    .telemetry-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 82px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .metric-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .metric-name {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+
+    .geometry-bar {
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .geometry-fill {
+      height: 100%;
+      background: var(--brand-emerald);
+      width: 100%;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .audio-meter {
+      height: 14px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .audio-fill {
+      height: 100%;
+      width: 12%;
+      background: var(--brand-emerald);
+      transition: width 0.1s linear;
+    }
+
+    .ledger-list {
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .ledger-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border-left: 3px solid var(--brand-emerald);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ledger-item.warn {
+      border-left-color: var(--accent-ochre);
+      background: var(--accent-ochre-soft);
+    }
+
+    .ledger-item.alert {
+      border-left-color: var(--alert-terracotta);
+      background: var(--alert-terracotta-soft);
+    }
+
+    .ledger-time {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .receipt-box {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      background: var(--brand-emerald-soft);
+      border: 1px solid #B7D4C4;
+    }
+
+    .hash-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      word-break: break-all;
+      background: #FFFFFF;
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #C5DDD0;
+      margin: 10px 0;
+    }
+
+    .admin-container {
+      max-width: 1320px;
+      margin: 26px auto;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+    }
+
+    .kpi-number {
+      font-family: var(--font-serif);
+      font-size: 30px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text-primary);
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.75fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background: var(--bg-canvas);
+    }
+
+    .policy-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 12px;
+    }
+
+    .policy-item:last-child {
+      border-bottom: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 36, 33, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 28px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+    }
+
+    .banner-toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 70;
+    }
+
+    @media (max-width: 920px) {
+      .auth-wrapper,
+      .workspace-container,
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .telemetry-stack {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">ES</div>
+      <div>
+        <div class="brand-title">EyeSpy</div>
+      </div>
+      <span class="brand-tag" id="roleBadge">Authentication Portal</span>
+    </div>
+    <div class="topbar-right hidden" id="sessionControls">
+      <span class="pill" id="userIdentityPill">User</span>
+      <span class="pill emerald" id="trustScorePill">Trust Index: 100%</span>
+      <span class="pill" id="timerPill">25:00</span>
+      <button class="btn btn-outline" id="signOutBtn">Sign Out</button>
+    </div>
+  </header>
+
+  <main id="authView" class="auth-wrapper">
+    <section class="editorial-hero">
+      <div>
+        <span class="brand-tag" style="background: rgba(255,255,255,0.14); color: #FAF7F2;">Cognitive Forensics Engine</span>
+        <h1>Verify authorship through behavioral cadence, not intrusive guesswork.</h1>
+        <p>EyeSpy analyzes inter-key rhythm variance, revision patterns, viewport geometry, and cryptographic SHA-256 session logs to distinguish authentic reasoning from pasted text.</p>
+      </div>
+      <ul class="feature-checklist">
+        <li><strong>Dual Role Architecture:</strong> Dedicated Student Examination Studio and Admin Proctor Command Console.</li>
+        <li><strong>Keystroke & Revision Forensics:</strong> Measures typing cadence variance, natural edits, and clipboard injection attempts.</li>
+        <li><strong>Split-Screen & Focus Guard:</strong> Flags hidden side-by-side reference windows and tab switches in real time.</li>
+        <li><strong>Tamper-Evident Receipts:</strong> Generates SHA-256 verification digests synced to the Admin Audit Ledger.</li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tabStudent">Sign In as Student</button>
+        <button type="button" class="role-tab" id="tabAdmin">Sign In as Admin</button>
+      </div>
+
+      <form id="studentLoginForm">
+        <div class="form-group">
+          <label for="studentName">Full Name</label>
+          <input type="text" id="studentName" class="form-control" placeholder="e.g., Carl Cedric Agad" required />
+        </div>
+        <div class="form-group">
+          <label for="studentId">Student ID Number</label>
+          <input type="text" id="studentId" class="form-control" placeholder="e.g., 2026-03108" required />
+        </div>
+        <div class="form-group">
+          <label for="examCode">Assessment Room Code</label>
+          <input type="password" id="examCode" class="form-control" placeholder="Enter room code (e.g., EYESPY26)" required />
+        </div>
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary">Enter Student Assessment</button>
+          <button type="button" class="btn btn-subtle" id="demoStudentBtn">Auto-Fill Student Demo Credentials</button>
+        </div>
+      </form>
+
+      <form id="adminLoginForm" class="hidden">
+        <div class="form-group">
+          <label for="adminEmail">Admin / Proctor Email</label>
+          <input type="email" id="adminEmail" class="form-control" placeholder="proctor@eyespy.edu" required />
+        </div>
+        <div class="form-group">
+          <label for="adminPasskey">Proctor Security Passkey</label>
+          <input type="password" id="adminPasskey" class="form-control" placeholder="Enter passkey (e.g., ADMIN2026)" required />
+        </div>
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary">Access Admin Console</button>
+          <button type="button" class="btn btn-subtle" id="demoAdminBtn">Auto-Fill Admin Demo Credentials</button>
+        </div>
+      </form>
+
+      <div id="authError" class="auth-error hidden"></div>
+    </section>
+  </main>
+
+  <main id="studentView" class="workspace-container hidden">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Systems Architecture & Distributed Computing Exam</h2>
+          <p style="font-size: 13px; color: var(--text-secondary);">Answer all three prompts in your own words. Keystroke cadence and window focus are monitored.</p>
+        </div>
+        <span class="pill emerald" id="policyStatusBadge">Strict Paste Guard Active</span>
+      </div>
+
+      <div class="question-block">
+        <div class="question-label">Prompt 01 — Fault Tolerance</div>
+        <div class="question-prompt">Explain how a distributed system maintains availability when a primary database node fails unexpectedly during peak traffic.</div>
+        <textarea class="answer-area" id="ans1" data-q="1" placeholder="Compose your architectural explanation here..."></textarea>
+        <div class="answer-meta">
+          <span id="meta1">0 words | 0 revisions</span>
+          <span id="cadence1">Cadence: Awaiting input</span>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-label">Prompt 02 — Microservices Communication</div>
+        <div class="question-prompt">Compare synchronous REST API calls against asynchronous message brokers for high-volume payment processing.</div>
+        <textarea class="answer-area" id="ans2" data-q="2" placeholder="Compose your comparison here..."></textarea>
+        <div class="answer-meta">
+          <span id="meta2">0 words | 0 revisions</span>
+          <span id="cadence2">Cadence: Awaiting input</span>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="question-label">Prompt 03 — API Gateway Security</div>
+        <div class="question-prompt">Describe two security controls an API Gateway should enforce before forwarding requests to internal microservices.</div>
+        <textarea class="answer-area" id="ans3" data-q="3" placeholder="Compose your security analysis here..."></textarea>
+        <div class="answer-meta">
+          <span id="meta3">0 words | 0 revisions</span>
+          <span id="cadence3">Cadence: Awaiting input</span>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Submissions are hashed with SHA-256 and sent to the Admin Console.</span>
+        <button type="button" class="btn btn-primary" id="submitExamBtn">Finalize & Generate Audit Receipt</button>
+      </div>
+
+      <div id="receiptBox" class="receipt-box hidden">
+        <h3 style="font-family: var(--font-serif); color: var(--brand-emerald); margin-bottom: 6px;">Assessment Verified & Logged</h3>
+        <p style="font-size: 13.5px; color: var(--text-primary);">Your responses and behavioral telemetry have been recorded in the EyeSpy Admin Ledger. Sign out and log in as Admin to inspect this submission.</p>
+        <div class="hash-code" id="receiptHash"></div>
+        <div style="font-size: 12.5px; color: var(--text-secondary);" id="receiptSummary"></div>
+      </div>
+    </section>
+
+    <aside class="telemetry-stack">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" style="font-size: 17px;">Cognitive Cadence Forensics</h3>
+          <span class="pill emerald" id="rhythmBadge">Organic</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-box">
+            <div class="metric-name">Mean Latency</div>
+            <div class="metric-val" id="meanLatencyVal">-- ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">Rhythm Jitter</div>
+            <div class="metric-val" id="jitterVal">-- ms</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">Focus Losses</div>
+            <div class="metric-val" id="focusLossVal">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-name">Paste Flags</div>
+            <div class="metric-val" id="pasteFlagVal">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" style="font-size: 17px;">Viewport & Split-Screen Guard</h3>
+          <span class="pill emerald" id="viewportStatus">Full Screen</span>
+        </div>
+        <p style="font-size: 12.5px; color: var(--text-secondary);" id="viewportDetail">Window coverage ratio is optimal. No side-by-side browser windows detected.</p>
+        <div class="geometry-bar">
+          <div class="geometry-fill" id="geometryFill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" style="font-size: 17px;">Ambient Acoustic Check</h3>
+          <button type="button" class="btn btn-subtle" style="padding: 5px 10px; font-size: 12px;" id="toggleMicBtn">Enable Mic</button>
+        </div>
+        <p style="font-size: 12.5px; color: var(--text-secondary);" id="micStatusText">Optional room noise baseline monitor is standing by.</p>
+        <div class="audio-meter">
+          <div class="audio-fill" id="audioFill"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title" style="font-size: 17px;">Live Forensic Ledger</h3>
+          <span style="font-size: 12px; color: var(--text-muted);" id="eventCountLabel">1 event</span>
+        </div>
+        <div class="ledger-list" id="ledgerList"></div>
+      </div>
+    </aside>
+  </main>
+
+  <main id="adminView" class="admin-container hidden">
+    <section class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Examinees</div>
+        <div class="kpi-number" id="kpiTotal">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mean Trust Index</div>
+        <div class="kpi-number" id="kpiAvgTrust">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Flagged Sessions</div>
+        <div class="kpi-number" style="color: var(--alert-terracotta);" id="kpiFlagged">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Verified Submissions</div>
+        <div class="kpi-number" style="color: var(--brand-emerald);" id="kpiVerified">0</div>
+      </div>
+    </section>
+
+    <section class="admin-grid">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Examinee Telemetry & Audit Roster</h2>
+            <p style="font-size: 13px; color: var(--text-secondary);">Inspect behavioral cadence logs, anomaly counts, and SHA-256 submission hashes.</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-subtle" id="resetDemoDataBtn">Reset Sample Roster</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Status</th>
+                <th>Trust Index</th>
+                <th>Focus / Paste</th>
+                <th>Cadence Profile</th>
+                <th>Audit</th>
+              </tr>
+            </thead>
+            <tbody id="adminRosterBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" style="font-size: 18px;">EyeSpy Proctor Policies</h2>
+        </div>
+        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 10px;">Changes apply immediately to active Student sessions in this browser.</p>
+
+        <div class="policy-item">
+          <div>
+            <strong style="font-size: 14px;">Block Clipboard Paste</strong>
+            <div style="font-size: 12px; color: var(--text-secondary);">Prevent external text injection into answer fields.</div>
+          </div>
+          <input type="checkbox" id="policyBlockPaste" checked />
+        </div>
+
+        <div class="policy-item">
+          <div>
+            <strong style="font-size: 14px;">Split-Screen Geometry Penalty</strong>
+            <div style="font-size: 12px; color: var(--text-secondary);">Deduct trust points if window width drops below 72% of screen.</div>
+          </div>
+          <input type="checkbox" id="policySplitGuard" checked />
+        </div>
+
+        <div class="policy-item">
+          <div>
+            <strong style="font-size: 14px;">Tab-Switch Alerting</strong>
+            <div style="font-size: 12px; color: var(--text-secondary);">Log and penalize browser visibility or focus loss.</div>
+          </div>
+          <input type="checkbox" id="policyFocusGuard" checked />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="auditModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="modalStudentTitle">Student Forensic Audit</h3>
+          <p style="font-size: 13px; color: var(--text-secondary);" id="modalStudentMeta"></p>
+        </div>
+        <button type="button" class="btn btn-outline" id="closeModalBtn">Close</button>
+      </div>
+      <div id="modalBodyContent"></div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="banner-toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY_RECORDS = "eyespy_records_v1";
+    const STORAGE_KEY_POLICIES = "eyespy_policies_v1";
+
+    const DEFAULT_POLICIES = {
+      blockPaste: true,
+      splitGuard: true,
+      focusGuard: true
+    };
+
+    const SEED_RECORDS = [
+      {
+        id: "2026-01944",
+        name: "Salvador Mendoza",
+        status: "Verified",
+        trustScore: 98,
+        focusLosses: 0,
+        pasteFlags: 0,
+        meanLatency: 142,
+        jitter: 48,
+        rhythm: "Organic Human Cadence",
+        submittedAt: "2026-12-02 13:15",
+        hash: "8f4b2e91c7d04a63e5b190f28a7c4d1e6b3f90a2c5d8e1f4a7b0c3d6e9f2a5b8",
+        answers: {
+          q1: "A distributed system preserves availability through active-passive or multi-primary replication paired with automated health checks and consensus-driven failover.",
+          q2: "Synchronous REST blocks the caller until a response arrives, whereas message brokers decouple producers from consumers and buffer traffic spikes.",
+          q3: "An API Gateway should enforce JWT token validation and sliding-window rate limiting before routing traffic downstream."
+        },
+        events: [
+          { time: "13:02:10", text: "Session initialized under full-screen viewport.", level: "ok" },
+          { time: "13:14:58", text: "Assessment finalized with organic revision ratio (14%).", level: "ok" }
+        ]
+      },
+      {
+        id: "2026-02419",
+        name: "Alexia Villanueva",
+        status: "Flagged",
+        trustScore: 64,
+        focusLosses: 3,
+        pasteFlags: 2,
+        meanLatency: 31,
+        jitter: 6,
+        rhythm: "Burst / Synthetic Cadence",
+        submittedAt: "2026-12-02 13:42",
+        hash: "3c9a7e12b4d86f01a5c9e3d7b2f8a4c6e0d2b4f6a8c0e2d4f6a8b0c2d4e6f8a0",
+        answers: {
+          q1: "Replication and load balancing keep nodes online when one server crashes.",
+          q2: "Message queues handle asynchronous events better than REST under heavy load.",
+          q3: "Authentication and throttling protect internal services."
+        },
+        events: [
+          { time: "13:31:04", text: "Window focus lost (tab switch detected).", level: "alert" },
+          { time: "13:34:22", text: "Clipboard paste attempt intercepted on Prompt 02.", level: "alert" },
+          { time: "13:38:45", text: "Split-screen viewport ratio dropped to 54%.", level: "warn" }
+        ]
+      }
+    ];
+
+    let currentRole = null;
+    let currentUser = null;
+    let timerInterval = null;
+    let remainingSeconds = 25 * 60;
+    let micStream = null;
+    let micInterval = null;
+
+    let sessionTelemetry = {
+      trustScore: 100,
+      focusLosses: 0,
+      pasteFlags: 0,
+      splitFlags: 0,
+      latencies: [],
+      lastKeyTime: null,
+      revisions: { 1: 0, 2: 0, 3: 0 },
+      events: []
+    };
+
+    function loadPolicies() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_POLICIES));
+        return saved ? { ...DEFAULT_POLICIES, ...saved } : { ...DEFAULT_POLICIES };
+      } catch (e) {
+        return { ...DEFAULT_POLICIES };
+      }
+    }
+
+    function savePolicies(policies) {
+      localStorage.setItem(STORAGE_KEY_POLICIES, JSON.stringify(policies));
+    }
+
+    function loadRecords() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS));
+        if (Array.isArray(saved) && saved.length > 0) {
+          return saved;
+        }
+      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(SEED_RECORDS));
+      return [...SEED_RECORDS];
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = msg;
+      banner.classList.remove("hidden");
+      setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 3200);
+    }
+
+    function formatTimeNow() {
+      const now = new Date();
+      return now.toTimeString().split(" ")[0];
+    }
+
+    function logForensicEvent(text, level = "ok", penalty = 0) {
+      if (currentRole !== "student") return;
+      sessionTelemetry.events.unshift({
+        time: formatTimeNow(),
+        text,
+        level
+      });
+      if (penalty > 0) {
+        sessionTelemetry.trustScore = Math.max(0, sessionTelemetry.trustScore - penalty);
+      }
+      renderTelemetryUI();
+    }
+
+    function renderTelemetryUI() {
+      const trustPill = document.getElementById("trustScorePill");
+      trustPill.textContent = "Trust Index: " + sessionTelemetry.trustScore + "%";
+      trustPill.className = "pill " + (
+        sessionTelemetry.trustScore >= 85 ? "emerald" :
+        sessionTelemetry.trustScore >= 65 ? "ochre" : "terracotta"
+      );
+
+      document.getElementById("focusLossVal").textContent = sessionTelemetry.focusLosses;
+      document.getElementById("pasteFlagVal").textContent = sessionTelemetry.pasteFlags;
+
+      const lats = sessionTelemetry.latencies;
+      if (lats.length > 2) {
+        const mean = Math.round(lats.reduce((a, b) => a + b, 0) / lats.length);
+        const variance = lats.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / lats.length;
+        const jitter = Math.round(Math.sqrt(variance));
+        document.getElementById("meanLatencyVal").textContent = mean + " ms";
+        document.getElementById("jitterVal").textContent = jitter + " ms";
+
+        const badge = document.getElementById("rhythmBadge");
+        if (jitter < 12 && mean < 45) {
+          badge.textContent = "Synthetic Risk";
+          badge.className = "pill terracotta";
+        } else {
+          badge.textContent = "Organic";
+          badge.className = "pill emerald";
+        }
+      }
+
+      const ledgerList = document.getElementById("ledgerList");
+      ledgerList.innerHTML = "";
+      sessionTelemetry.events.slice(0, 18).forEach(ev => {
+        const row = document.createElement("div");
+        row.className = "ledger-item " + (ev.level === "warn" ? "warn" : ev.level === "alert" ? "alert" : "");
+        row.innerHTML = `<span>${ev.text}</span><span class="ledger-time">${ev.time}</span>`;
+        ledgerList.appendChild(row);
+      });
+      document.getElementById("eventCountLabel").textContent = sessionTelemetry.events.length + " events";
+    }
+
+    function checkViewportGeometry() {
+      if (currentRole !== "student") return;
+      const policies = loadPolicies();
+      const ratio = Math.min(1, window.innerWidth / Math.max(window.screen.availWidth, window.innerWidth));
+      const pct = Math.round(ratio * 100);
+      const fill = document.getElementById("geometryFill");
+      const status = document.getElementById("viewportStatus");
+      const detail = document.getElementById("viewportDetail");
+
+      fill.style.width = pct + "%";
+      if (pct < 72) {
+        fill.style.backgroundColor = "var(--accent-ochre)";
+        status.textContent = "Split Screen (" + pct + "%)";
+        status.className = "pill ochre";
+        detail.textContent = "Narrow viewport detected (" + pct + "% screen width). Keep assessment maximized.";
+        if (policies.splitGuard && sessionTelemetry.splitFlags < 2) {
+          sessionTelemetry.splitFlags += 1;
+          logForensicEvent("Split-screen viewport detected (" + pct + "% width).", "warn", 6);
+        }
+      } else {
+        fill.style.backgroundColor = "var(--brand-emerald)";
+        status.textContent = "Full Screen (" + pct + "%)";
+        status.className = "pill emerald";
+        detail.textContent = "Window coverage ratio is optimal (" + pct + "%).";
+      }
+    }
+
+    async function computeSha256(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function startStudentTimer() {
+      clearInterval(timerInterval);
+      remainingSeconds = 25 * 60;
+      timerInterval = setInterval(() => {
+        remainingSeconds = Math.max(0, remainingSeconds - 1);
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+        const secs = String(remainingSeconds % 60).padStart(2, "0");
+        document.getElementById("timerPill").textContent = mins + ":" + secs;
+      }, 1000);
+    }
+
+    function stopMicMonitor() {
+      if (micInterval) clearInterval(micInterval);
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      document.getElementById("audioFill").style.width = "10%";
+      document.getElementById("toggleMicBtn").textContent = "Enable Mic";
+    }
+
+    function enterStudentView(name, id) {
+      currentRole = "student";
+      currentUser = { name, id };
+      sessionTelemetry = {
+        trustScore: 100,
+        focusLosses: 0,
+        pasteFlags: 0,
+        splitFlags: 0,
+        latencies: [],
+        lastKeyTime: null,
+        revisions: { 1: 0, 2: 0, 3: 0 },
+        events: []
+      };
+
+      const policies = loadPolicies();
+      document.getElementById("policyStatusBadge").textContent = policies.blockPaste
+        ? "Strict Paste Guard Active"
+        : "Paste Monitoring Passive";
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("studentView").classList.remove("hidden");
+      document.getElementById("sessionControls").classList.remove("hidden");
+      document.getElementById("receiptBox").classList.add("hidden");
+
+      document.getElementById("roleBadge").textContent = "Student Session";
+      document.getElementById("userIdentityPill").textContent = name + " (" + id + ")";
+      document.getElementById("trustScorePill").classList.remove("hidden");
+      document.getElementById("timerPill").classList.remove("hidden");
+
+      ["ans1", "ans2", "ans3"].forEach((elId, idx) => {
+        const el = document.getElementById(elId);
+        el.value = "";
+        el.disabled = false;
+        document.getElementById("meta" + (idx + 1)).textContent = "0 words | 0 revisions";
+        document.getElementById("cadence" + (idx + 1)).textContent = "Cadence: Awaiting input";
+      });
+      document.getElementById("submitExamBtn").disabled = false;
+
+      logForensicEvent("Student session authenticated for " + name + ".", "ok", 0);
+      checkViewportGeometry();
+      startStudentTimer();
+    }
+
+    function enterAdminView(email) {
+      currentRole = "admin";
+      currentUser = { email };
+      clearInterval(timerInterval);
+      stopMicMonitor();
+
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("studentView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      document.getElementById("sessionControls").classList.remove("hidden");
+
+      document.getElementById("roleBadge").textContent = "Admin Console";
+      document.getElementById("userIdentityPill").textContent = email;
+      document.getElementById("trustScorePill").classList.add("hidden");
+      document.getElementById("timerPill").classList.add("hidden");
+
+      const policies = loadPolicies();
+      document.getElementById("policyBlockPaste").checked = policies.blockPaste;
+      document.getElementById("policySplitGuard").checked = policies.splitGuard;
+      document.getElementById("policyFocusGuard").checked = policies.focusGuard;
+
+      renderAdminDashboard();
+    }
+
+    function renderAdminDashboard() {
+      const records = loadRecords();
+      const total = records.length;
+      const avgTrust = total > 0
+        ? Math.round(records.reduce((sum, r) => sum + r.trustScore, 0) / total)
+        : 0;
+      const flagged = records.filter(r => r.status === "Flagged" || r.trustScore < 75).length;
+      const verified = records.filter(r => r.status === "Verified" && r.trustScore >= 75).length;
+
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiAvgTrust").textContent = avgTrust + "%";
+      document.getElementById("kpiFlagged").textContent = flagged;
+      document.getElementById("kpiVerified").textContent = verified;
+
+      const tbody = document.getElementById("adminRosterBody");
+      tbody.innerHTML = "";
+
+      records.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+        const statusClass = rec.status === "Flagged" || rec.trustScore < 75 ? "terracotta" : "emerald";
+        tr.innerHTML = `
+          <td>
+            <strong>${rec.name}</strong>
+            <div style="font-size: 12px; color: var(--text-muted); font-family: var(--font-mono);">${rec.id}</div>
+          </td>
+          <td><span class="pill ${statusClass}">${rec.status}</span></td>
+          <td><strong>${rec.trustScore}%</strong></td>
+          <td style="font-family: var(--font-mono); font-size: 12.5px;">${rec.focusLosses} focus / ${rec.pasteFlags} paste</td>
+          <td>${rec.rhythm}</td>
+          <td><button type="button" class="btn btn-outline" style="padding: 5px 10px; font-size: 12.5px;" data-inspect="${index}">Inspect Audit</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll("[data-inspect]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-inspect"));
+          openAuditModal(records[idx]);
+        });
+      });
+    }
+
+    function openAuditModal(rec) {
+      document.getElementById("modalStudentTitle").textContent = rec.name + " — Forensic Report";
+      document.getElementById("modalStudentMeta").textContent = "ID: " + rec.id + " | Submitted: " + rec.submittedAt + " | Trust Index: " + rec.trustScore + "%";
+
+      const eventsHtml = (rec.events || []).map(ev => `
+        <div class="ledger-item ${ev.level === "warn" ? "warn" : ev.level === "alert" ? "alert" : ""}">
+          <span>${ev.text}</span>
+          <span class="ledger-time">${ev.time}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("modalBodyContent").innerHTML = `
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary);">SHA-256 Tamper-Evident Hash</div>
+          <div class="hash-code">${rec.hash}</div>
+        </div>
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Telemetry Event Stream</div>
+          <div class="ledger-list">${eventsHtml}</div>
+        </div>
+        <div>
+          <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 8px;">Submitted Written Responses</div>
+          <div class="question-block" style="margin-bottom: 10px;">
+            <div class="question-label">Prompt 01</div>
+            <div style="font-size: 13.5px;">${rec.answers.q1 || "(No response)"}</div>
+          </div>
+          <div class="question-block" style="margin-bottom: 10px;">
+            <div class="question-label">Prompt 02</div>
+            <div style="font-size: 13.5px;">${rec.answers.q2 || "(No response)"}</div>
+          </div>
+          <div class="question-block" style="margin-bottom: 0;">
+            <div class="question-label">Prompt 03</div>
+            <div style="font-size: 13.5px;">${rec.answers.q3 || "(No response)"}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("auditModal").classList.remove("hidden");
+    }
+
+    document.getElementById("tabStudent").addEventListener("click", () => {
+      document.getElementById("tabStudent").classList.add("active");
+      document.getElementById("tabAdmin").classList.remove("active");
+      document.getElementById("studentLoginForm").classList.remove("hidden");
+      document.getElementById("adminLoginForm").classList.add("hidden");
+      document.getElementById("authError").classList.add("hidden");
+    });
+
+    document.getElementById("tabAdmin").addEventListener("click", () => {
+      document.getElementById("tabAdmin").classList.add("active");
+      document.getElementById("tabStudent").classList.remove("active");
+      document.getElementById("adminLoginForm").classList.remove("hidden");
+      document.getElementById("studentLoginForm").classList.add("hidden");
+      document.getElementById("authError").classList.add("hidden");
+    });
+
+    document.getElementById("demoStudentBtn").addEventListener("click", () => {
+      document.getElementById("studentName").value = "Carl Cedric Agad";
+      document.getElementById("studentId").value = "2026-03108";
+      document.getElementById("examCode").value = "EYESPY26";
+    });
+
+    document.getElementById("demoAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminEmail").value = "proctor@eyespy.edu";
+      document.getElementById("adminPasskey").value = "ADMIN2026";
+    });
+
+    document.getElementById("studentLoginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("studentName").value.trim();
+      const id = document.getElementById("studentId").value.trim();
+      const code = document.getElementById("examCode").value.trim();
+      if (!name || !id || code.length < 4) {
+        const err = document.getElementById("authError");
+        err.textContent = "Please provide your name, student ID, and a valid room code (at least 4 characters).";
+        err.classList.remove("hidden");
+        return;
+      }
+      document.getElementById("authError").classList.add("hidden");
+      enterStudentView(name, id);
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPasskey").value.trim();
+      if (!email || pass.length < 4) {
+        const err = document.getElementById("authError");
+        err.textContent = "Enter a valid proctor email and security passkey (at least 4 characters).";
+        err.classList.remove("hidden");
+        return;
+      }
+      document.getElementById("authError").classList.add("hidden");
+      enterAdminView(email);
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", () => {
+      currentRole = null;
+      currentUser = null;
+      clearInterval(timerInterval);
+      stopMicMonitor();
+      document.getElementById("studentView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("sessionControls").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+      document.getElementById("roleBadge").textContent = "Authentication Portal";
+    });
+
+    document.querySelectorAll(".answer-area").forEach(area => {
+      const qNum = Number(area.getAttribute("data-q"));
+
+      area.addEventListener("keydown", e => {
+        const now = performance.now();
+        if (sessionTelemetry.lastKeyTime) {
+          const delta = now - sessionTelemetry.lastKeyTime;
+          if (delta > 15 && delta < 2000) {
+            sessionTelemetry.latencies.push(delta);
+            if (sessionTelemetry.latencies.length > 80) {
+              sessionTelemetry.latencies.shift();
+            }
+          }
+        }
+        sessionTelemetry.lastKeyTime = now;
+
+        if (e.key === "Backspace" || e.key === "Delete") {
+          sessionTelemetry.revisions[qNum] += 1;
+        }
+      });
+
+      area.addEventListener("input", () => {
+        const words = area.value.trim() ? area.value.trim().split(/\s+/).length : 0;
+        const revs = sessionTelemetry.revisions[qNum];
+        document.getElementById("meta" + qNum).textContent = words + " words | " + revs + " revisions";
+        document.getElementById("cadence" + qNum).textContent = words > 0 ? "Cadence: Active stream" : "Cadence: Awaiting input";
+        renderTelemetryUI();
+      });
+
+      area.addEventListener("paste", e => {
+        const policies = loadPolicies();
+        sessionTelemetry.pasteFlags += 1;
+        if (policies.blockPaste) {
+          e.preventDefault();
+          logForensicEvent("Blocked clipboard paste attempt on Prompt 0" + qNum + ".", "alert", 10);
+          showToast("EyeSpy Policy: External paste is disabled.");
+        } else {
+          logForensicEvent("External paste logged on Prompt 0" + qNum + ".", "warn", 6);
+        }
+      });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (currentRole === "student" && document.hidden) {
+        const policies = loadPolicies();
+        sessionTelemetry.focusLosses += 1;
+        if (policies.focusGuard) {
+          logForensicEvent("Browser tab switched or minimized during active exam.", "alert", 8);
+        }
+      }
+    });
+
+    window.addEventListener("resize", checkViewportGeometry);
+
+    document.getElementById("toggleMicBtn").addEventListener("click", async () => {
+      if (micStream) {
+        stopMicMonitor();
+        document.getElementById("micStatusText").textContent = "Ambient acoustic check paused.";
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioCtx.createMediaStreamSource(micStream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        source.connect(analyser);
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        document.getElementById("toggleMicBtn").textContent = "Stop Mic";
+        document.getElementById("micStatusText").textContent = "Monitoring room decibel baseline live.";
+        logForensicEvent("Acoustic room baseline calibrated.", "ok", 0);
+
+        micInterval = setInterval(() => {
+          analyser.getByteFrequencyData(dataArray);
+          const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+          const level = Math.min(100, Math.max(8, Math.round(avg * 1.6)));
+          document.getElementById("audioFill").style.width = level + "%";
+          document.getElementById("audioFill").style.backgroundColor = level > 70 ? "var(--accent-ochre)" : "var(--brand-emerald)";
+        }, 150);
+      } catch (err) {
+        document.getElementById("micStatusText").textContent = "Microphone unavailable or permission denied; continuing with keystroke telemetry.";
+      }
+    });
+
+    document.getElementById("submitExamBtn").addEventListener("click", async () => {
+      const q1 = document.getElementById("ans1").value.trim();
+      const q2 = document.getElementById("ans2").value.trim();
+      const q3 = document.getElementById("ans3").value.trim();
+
+      if (!q1 && !q2 && !q3) {
+        showToast("Please write at least one response before submitting.");
+        return;
+      }
+
+      clearInterval(timerInterval);
+      stopMicMonitor();
+
+      const lats = sessionTelemetry.latencies;
+      const meanLatency = lats.length ? Math.round(lats.reduce((a, b) => a + b, 0) / lats.length) : 120;
+      const variance = lats.length ? lats.reduce((acc, v) => acc + Math.pow(v - meanLatency, 2), 0) / lats.length : 1600;
+      const jitter = Math.round(Math.sqrt(variance));
+
+      const status = sessionTelemetry.trustScore >= 75 ? "Verified" : "Flagged";
+      const rhythm = (jitter < 12 && meanLatency < 45) ? "Burst / Synthetic Cadence" : "Organic Human Cadence";
+      const submittedAt = new Date().toISOString().slice(0, 16).replace("T", " ");
+
+      const payload = JSON.stringify({
+        student: currentUser,
+        q1,
+        q2,
+        q3,
+        trustScore: sessionTelemetry.trustScore,
+        submittedAt
+      });
+      const hash = await computeSha256(payload);
+
+      logForensicEvent("Exam finalized and signed with SHA-256 digest.", "ok", 0);
+
+      const newRecord = {
+        id: currentUser.id,
+        name: currentUser.name,
+        status,
+        trustScore: sessionTelemetry.trustScore,
+        focusLosses: sessionTelemetry.focusLosses,
+        pasteFlags: sessionTelemetry.pasteFlags,
+        meanLatency,
+        jitter,
+        rhythm,
+        submittedAt,
+        hash,
+        answers: { q1, q2, q3 },
+        events: [...sessionTelemetry.events]
+      };
+
+      const records = loadRecords();
+      const existingIdx = records.findIndex(r => r.id === newRecord.id);
+      if (existingIdx >= 0) {
+        records[existingIdx] = newRecord;
+      } else {
+        records.unshift(newRecord);
+      }
+      saveRecords(records);
+
+      ["ans1", "ans2", "ans3"].forEach(id => {
+        document.getElementById(id).disabled = true;
+      });
+      document.getElementById("submitExamBtn").disabled = true;
+
+      document.getElementById("receiptHash").textContent = "SHA-256: " + hash;
+      document.getElementById("receiptSummary").textContent = "Final Trust Index: " + sessionTelemetry.trustScore + "% | Status: " + status + " | Cadence: " + rhythm;
+      document.getElementById("receiptBox").classList.remove("hidden");
+      showToast("Audit receipt generated and saved to Admin Roster.");
+    });
+
+    ["policyBlockPaste", "policySplitGuard", "policyFocusGuard"].forEach(id => {
+      document.getElementById(id).addEventListener("change", () => {
+        savePolicies({
+          blockPaste: document.getElementById("policyBlockPaste").checked,
+          splitGuard: document.getElementById("policySplitGuard").checked,
+          focusGuard: document.getElementById("policyFocusGuard").checked
+        });
+        showToast("EyeSpy proctor policies updated.");
+      });
+    });
+
+    document.getElementById("resetDemoDataBtn").addEventListener("click", () => {
+      saveRecords([...SEED_RECORDS]);
+      renderAdminDashboard();
+      showToast("Sample examinee roster restored.");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("auditModal").classList.add("hidden");
+    });
+
+    document.getElementById("auditModal").addEventListener("click", e => {
+      if (e.target.id === "auditModal") {
+        document.getElementById("auditModal").classList.add("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
